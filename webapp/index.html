@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>えらい！カロリー選択アプリ</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ホーム画面 -->
+    <div id="home-screen" class="screen active">
+        <div class="container">
+            <h1 class="app-title">🎉 えらい！<br>カロリー選択アプリ</h1>
+
+            <div class="points-display">
+                <div class="points-label">累積えらいポイント</div>
+                <div class="points-value" id="total-points">0</div>
+                <div class="points-unit">kcal削減</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">今日の選択</div>
+                    <div class="stat-value" id="today-choices">0</div>
+                    <div class="stat-unit">回</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">今日の削減</div>
+                    <div class="stat-value" id="today-points">0</div>
+                    <div class="stat-unit">kcal</div>
+                </div>
+            </div>
+
+            <button class="primary-button" onclick="startComparison()">
+                🍽️ 今日の選択を始める
+            </button>
+
+            <div class="history-preview">
+                <h3>最近の選択</h3>
+                <div id="recent-history" class="history-list">
+                    <p class="empty-message">まだ選択履歴がありません</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 比較画面 -->
+    <div id="compare-screen" class="screen">
+        <div class="container">
+            <button class="back-button" onclick="goToHome()">← 戻る</button>
+
+            <h2 class="screen-title">どっちを選ぶ？</h2>
+            <p class="screen-subtitle">2つの食べ物を選んで比較しよう！</p>
+
+            <div class="food-selection">
+                <div class="food-input-group">
+                    <label>選択肢A</label>
+                    <select id="food-a" class="food-select" onchange="updatePreview('a')">
+                        <option value="">食べ物を選択...</option>
+                    </select>
+                    <div id="preview-a" class="food-preview"></div>
+                </div>
+
+                <div class="vs-divider">VS</div>
+
+                <div class="food-input-group">
+                    <label>選択肢B</label>
+                    <select id="food-b" class="food-select" onchange="updatePreview('b')">
+                        <option value="">食べ物を選択...</option>
+                    </select>
+                    <div id="preview-b" class="food-preview"></div>
+                </div>
+            </div>
+
+            <button class="primary-button" onclick="compareFoods()" id="compare-button" disabled>
+                ⚖️ 比較する
+            </button>
+        </div>
+    </div>
+
+    <!-- 比較結果画面 -->
+    <div id="result-screen" class="screen">
+        <div class="container">
+            <button class="back-button" onclick="goToHome()">← ホームへ</button>
+
+            <div class="comparison-result">
+                <div class="food-card" id="result-food-a">
+                    <div class="food-name"></div>
+                    <div class="nutrition-info">
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">カロリー</span>
+                            <span class="nutrition-value calories"></span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">タンパク質</span>
+                            <span class="nutrition-value protein"></span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">脂質</span>
+                            <span class="nutrition-value fat"></span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">炭水化物</span>
+                            <span class="nutrition-value carbs"></span>
+                        </div>
+                    </div>
+                    <button class="choose-button" onclick="selectFood('a')">これを選ぶ</button>
+                </div>
+
+                <div class="food-card" id="result-food-b">
+                    <div class="food-name"></div>
+                    <div class="nutrition-info">
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">カロリー</span>
+                            <span class="nutrition-value calories"></span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">タンパク質</span>
+                            <span class="nutrition-value protein"></span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">脂質</span>
+                            <span class="nutrition-value fat"></span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="nutrition-label">炭水化物</span>
+                            <span class="nutrition-value carbs"></span>
+                        </div>
+                    </div>
+                    <button class="choose-button" onclick="selectFood('b')">これを選ぶ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 結果発表画面 -->
+    <div id="final-screen" class="screen">
+        <div class="container">
+            <div class="celebration" id="celebration-message">
+                <div class="celebration-icon">🎉</div>
+                <h1 class="celebration-title">えらい！</h1>
+                <p class="celebration-text"></p>
+            </div>
+
+            <div class="points-earned">
+                <div class="points-label">削減したカロリー</div>
+                <div class="points-value big" id="points-earned">0</div>
+                <div class="points-unit">kcal</div>
+            </div>
+
+            <div class="choice-summary">
+                <div class="chosen-food">
+                    <div class="label">選んだもの</div>
+                    <div class="food-name" id="chosen-food-name"></div>
+                </div>
+                <div class="vs-text">の代わりに</div>
+                <div class="unchosen-food">
+                    <div class="label">選ばなかったもの</div>
+                    <div class="food-name" id="unchosen-food-name"></div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="primary-button" onclick="startComparison()">
+                    もう一回選ぶ
+                </button>
+                <button class="secondary-button" onclick="goToHome()">
+                    ホームに戻る
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
